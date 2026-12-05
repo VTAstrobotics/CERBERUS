@@ -4,14 +4,18 @@ project(velocity_measurement)
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(nav_msgs REQUIRED)
-find_package(geometry_msgs REQUIRED)
 find_package(isaac_ros_visual_slam_interfaces REQUIRED)
 
-add_executable(velocity_measurement src/velocity_measurement.cpp)
-target_compile_features(velocity_measurement PUBLIC cxx_std_17)
-ament_target_dependencies(velocity_measurement
-  rclcpp nav_msgs geometry_msgs isaac_ros_visual_slam_interfaces)
+add_executable(vel_monitor src/main.cpp src/vel_monitor.cpp)
+target_compile_features(vel_monitor PUBLIC cxx_std_17)
 
-install(TARGETS velocity_measurement DESTINATION lib/${PROJECT_NAME})
+target_include_directories(vel_monitor PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+
+ament_target_dependencies(vel_monitor rclcpp nav_msgs isaac_ros_visual_slam_interfaces)
+
+install(TARGETS vel_monitor DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY include/ DESTINATION include)
 
 ament_package()
