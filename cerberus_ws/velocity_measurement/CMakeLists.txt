@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(vel_estimator)
+project(velocity_measurement)
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)

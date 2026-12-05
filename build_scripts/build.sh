@@ -10,7 +10,7 @@ fi
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 CERBERUS_DIR="$( dirname "$SCRIPT_DIR" )"   # parent of build
 
-colcon build --parallel-workers 4 --symlink-install 
+colcon build --parallel-workers 4 --symlink-install --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON 
 
 source "$CERBERUS_DIR/install/setup.sh"
 
