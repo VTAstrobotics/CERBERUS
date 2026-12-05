@@ -7,17 +7,22 @@
 
 VelMonitor::VelMonitor() : Node("vel_monitor") {
   reset_client_ = create_client<Reset>("/visual_slam/reset");
+  set_pose_client_ = create_client<SetSlamPose>("/visual_slam/set_slam_pose");   
   sub_ = create_subscription<Odometry>(
       "/visual_slam/tracking/odometry", 10,
       std::bind(&VelMonitor::callback, this, std::placeholders::_1));
 }
 
 void VelMonitor::callback(const Odometry::SharedPtr msg) {
+  if (resetting_) {
+    return;
+  }
   if (has_prev_) { // Compute speed knowing we have a prev message to compare to
     double dt = rclcpp::Time(msg->header.stamp).seconds() -
                 rclcpp::Time(prev_.header.stamp).seconds();
-    if (dt <= 0)
+    if (dt <= 0) {
       return;
+    }
 
     // Linear velocity = distance / time
     auto c = msg->pose.pose.position, p = prev_.pose.pose.position;
@@ -28,10 +33,9 @@ void VelMonitor::callback(const Odometry::SharedPtr msg) {
     printf("linear: %.2f m/s\n", lin);
 
     // Reset VSLAM if velocity is too high
-    if (lin > 5.0) {
+    if (lin >= 5.0) {
       printf("Velocity too high -> resetting VSLAM\n");
-      reset_client_->async_send_request(std::make_shared<Reset::Request>());
-      has_prev_ = false;
+      reset_vslam();
       return;
     }
 
@@ -78,10 +82,30 @@ void VelMonitor::callback(const Odometry::SharedPtr msg) {
   prev_ = *msg;
   has_prev_ = true;
 }
+// Reset the vslam and find the last good position at (prev_)
+void VelMonitor::reset_vslam() {
+  resetting_ = true;
+  auto last_good_pose = prev_.pose.pose;
 
+<<<<<<< HEAD
 int main(int argc, char **argv) {
+=======
+  reset_client_->async_send_request(
+      std::make_shared<Reset::Request>(),
+      [this, last_good_pose](rclcpp::Client<Reset>::SharedFuture) {
+        auto req = std::make_shared<SetSlamPose::Request>();
+        req->pose = last_good_pose;
+        set_pose_client_->async_send_request(
+            req, [this](rclcpp::Client<SetSlamPose>::SharedFuture) {
+              resetting_ = false;
+            });
+      });
+}
+
+int main(int argc, char ** argv) {
+>>>>>>> 9fd45f2 (Fix main and add vslam reset)
   rclcpp::init(argc, argv);
-  auto node = std::make_shared<VelMonitor>();
+  rclcpp::spin(std::make_shared<VelMonitor>());
   rclcpp::shutdown();
   return 0;
 }
