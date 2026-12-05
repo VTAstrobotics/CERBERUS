@@ -49,3 +49,14 @@ void VelMonitor::callback(const Odometry::SharedPtr msg) {
   prev_ = *msg;
   has_prev_ = true;
 }
+<<<<<<< HEAD:cerberus_ws/velocity_measurement/src/vel_monitor.cpp
+=======
+
+int main(int argc, char ** argv)
+{
+  rclcpp::init(argc, argv);
+  auto node = std::make_shared<VelMonitor>();
+  rclcpp::shutdown();
+  return 0;
+}
+>>>>>>> 2795568 (Added main to cpp):cerberus_ws/velocity_measurement/src 2/vel_monitor.cpp
