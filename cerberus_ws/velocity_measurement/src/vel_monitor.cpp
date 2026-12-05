@@ -1,8 +1,3 @@
-No. Adding Eigen to `package.xml` and CMakeLists.txt only makes it *available*. Your current `.cpp` builds and runs as it is.
-
-You only need to change the `.cpp` if you want to actually *use* Eigen. In that case, here's your `vel_monitor.cpp` with Eigen in place of the `sqrt`/`pow` line:
-
-```cpp
 #include <cmath>
 #include <Eigen/Dense>                          
 #include "velocity_measurement/vel_monitor.hpp"
