@@ -86,8 +86,6 @@ void VelMonitor::callback(const Odometry::SharedPtr msg) {
 void VelMonitor::reset_vslam() {
   resetting_ = true;
   auto last_good_pose = prev_.pose.pose;
-
-int main(int argc, char **argv) {
   reset_client_->async_send_request(
       std::make_shared<Reset::Request>(),
       [this, last_good_pose](rclcpp::Client<Reset>::SharedFuture) {
