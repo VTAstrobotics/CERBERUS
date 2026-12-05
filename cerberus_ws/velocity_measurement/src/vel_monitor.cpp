@@ -37,21 +37,35 @@ void VelMonitor::callback(const Odometry::SharedPtr msg) {
     // check the angular velocity 2 ways in case the field isn't populated
     auto orientation = msg->pose.pose.orientation;
     auto last_o = prev_.pose.pose.orientation;
+
+
     Eigen::Quaterniond current_orientation(orientation.w, orientation.x,
                                            orientation.y, orientation.z);
+    //numerical derivative of the quaterion, kinda like angular velocity
     Eigen::Quaterniond qdot(
         (orientation.w - last_o.w) / dt, (orientation.x - last_o.x) / dt,
         (orientation.y - last_o.y) / dt, (orientation.z - last_o.z) / dt);
 
+
+      //magnitude of the angular velocity using quaternion formula
     auto angular_vel_body =
         2.0 * (current_orientation.conjugate() * qdot).vec();
+
+    if (angular_vel_body.norm() >= 2) {
+      
+      printf("Angular Velocity too high -> resetting VSLAM\n");
+      reset_client_->async_send_request(std::make_shared<Reset::Request>());
+      has_prev_ = false;
+      return;
+    }
   }
+
+  
   prev_ = *msg;
   has_prev_ = true;
 }
 
-int main(int argc, char ** argv)
-{
+int main(int argc, char **argv) {
   rclcpp::init(argc, argv);
   auto node = std::make_shared<VelMonitor>();
   rclcpp::shutdown();
