@@ -14,7 +14,6 @@ target_include_directories(vel_monitor PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-add_executable(vel_monitor src/main.cpp src/vel_monitor.cpp)
 target_link_libraries(vel_monitor Eigen3::Eigen)
 target_compile_features(vel_monitor PUBLIC cxx_std_17)
 
