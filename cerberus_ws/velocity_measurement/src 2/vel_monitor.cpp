@@ -1,4 +1,10 @@
+No. Adding Eigen to `package.xml` and CMakeLists.txt only makes it *available*. Your current `.cpp` builds and runs as it is.
+
+You only need to change the `.cpp` if you want to actually *use* Eigen. In that case, here's your `vel_monitor.cpp` with Eigen in place of the `sqrt`/`pow` line:
+
+```cpp
 #include <cmath>
+#include <Eigen/Dense>                          
 #include "velocity_measurement/vel_monitor.hpp"
 
 VelMonitor::VelMonitor()
@@ -16,11 +22,11 @@ void VelMonitor::callback(const Odometry::SharedPtr msg)
     double dt = rclcpp::Time(msg->header.stamp).seconds() - rclcpp::Time(prev_.header.stamp).seconds();
     if (dt <= 0) return;
 
-    // Linear velocity = distance / time
-    auto curr_pos = msg->pose.pose.position, prev_pos = prev_.pose.pose.position;
-    double lin = std::sqrt(std::pow(curr_pos.x - prev_pos.x, 2) +
-                           std::pow(curr_pos.y - prev_pos.y, 2) +
-                           std::pow(curr_pos.z - prev_pos.z, 2)) / dt;
+    // Linear velocity = distance / time   
+    auto c = msg->pose.pose.position, p = prev_.pose.pose.position;
+    Eigen::Vector3d curr_pos(c.x, c.y, c.z);
+    Eigen::Vector3d prev_pos(p.x, p.y, p.z);
+    double lin = (curr_pos - prev_pos).norm() / dt;
 
     printf("linear: %.2f m/s\n", lin);
 
