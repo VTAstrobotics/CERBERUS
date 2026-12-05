@@ -23,5 +23,6 @@ private:
   rclcpp::Client<SetSlamPose>::SharedPtr set_pose_client_;   
 
   bool has_prev_ = false;
+  bool resetting_ = false;
   Odometry prev_;
 };
