@@ -87,9 +87,7 @@ void VelMonitor::reset_vslam() {
   resetting_ = true;
   auto last_good_pose = prev_.pose.pose;
 
-<<<<<<< HEAD
 int main(int argc, char **argv) {
-=======
   reset_client_->async_send_request(
       std::make_shared<Reset::Request>(),
       [this, last_good_pose](rclcpp::Client<Reset>::SharedFuture) {
@@ -103,7 +101,6 @@ int main(int argc, char **argv) {
 }
 
 int main(int argc, char ** argv) {
->>>>>>> 9fd45f2 (Fix main and add vslam reset)
   rclcpp::init(argc, argv);
   rclcpp::spin(std::make_shared<VelMonitor>());
   rclcpp::shutdown();
