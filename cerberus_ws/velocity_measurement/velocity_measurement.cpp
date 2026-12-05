@@ -18,7 +18,7 @@ void callback(const nav_msgs::msg::Odometry::SharedPtr msg)
 
     // Linear velocity = distance / time
     auto curr_pos = msg->pose.pose.position, prev_pos = prev.pose.pose.position;
-    double lin = std::sqrt(std::pow(curr_p.x-prev_pos.x,2) + std::pow(curr_pos.y-prev_pos.y,2) + std::pow(curr_pos.z-prev_pos.z,2)) / dt;
+    double lin = std::sqrt(std::pow(curr_pos.x-prev_pos.x,2) + std::pow(curr_pos.y-prev_pos.y,2) + std::pow(curr_pos.z-prev_pos.z,2)) / dt;
 
 
     printf("linear: %.2f m/s", lin);
