@@ -2,6 +2,7 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
+#include <Eigen/src/Core/Matrix.h>
 #include <cmath>
 
 VelMonitor::VelMonitor() : Node("vel_monitor") {
@@ -58,6 +59,19 @@ void VelMonitor::callback(const Odometry::SharedPtr msg) {
       has_prev_ = false;
       return;
     }
+
+    Eigen::Vector3d angular_vel{msg->twist.twist.angular.x,
+                                msg->twist.twist.angular.y,
+                                msg->twist.twist.angular.z};
+
+    if (angular_vel.norm() >= 2) {
+      printf("Angular Velocity too high -> resetting VSLAM\n");
+      reset_client_->async_send_request(std::make_shared<Reset::Request>());
+      has_prev_ = false;
+      return;
+    }
+
+
   }
 
   
