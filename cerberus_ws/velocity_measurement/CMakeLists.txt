@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.8)
-project(velocity_measurement)
+project(vel_monitor)
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(isaac_ros_visual_slam_interfaces REQUIRED)
 
-add_executable(vel_monitor src/main.cpp src/vel_monitor.cpp)
+add_executable(vel_monitor src/vel_monitor.cpp)
 target_compile_features(vel_monitor PUBLIC cxx_std_17)
 
 target_include_directories(vel_monitor PUBLIC
