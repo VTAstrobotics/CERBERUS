@@ -24,6 +24,20 @@ target_include_directories(motor_generic PUBLIC
   $<INSTALL_INTERFACE:include>
   )
 
+install(DIRECTORY include/
+  DESTINATION include
+)
+
+install(TARGETS
+  motor_generic
+  EXPORT export_motor_generic
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
+)
+
+ament_export_targets(export_motor_generic HAS_LIBRARY_TARGET)
+ament_export_dependencies(rclcpp motor_messages)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

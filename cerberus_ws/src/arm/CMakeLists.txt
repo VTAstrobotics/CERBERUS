@@ -7,9 +7,23 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(motor_generic REQUIRED)
+
+add_executable(arm_node src/arm.cpp)
+
+ament_target_dependencies(arm_node
+  rclcpp
+  std_msgs
+  motor_generic
+)
+
+target_link_libraries(arm_node
+  motor_generic::motor_generic
+)
+
+
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
