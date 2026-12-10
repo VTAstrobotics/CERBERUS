@@ -60,6 +60,7 @@ private:
   // this is where you can declare subscribers/publishers.
   rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_subscriber;
   rclcpp::TimerBase::SharedPtr timer_;
+  Stopwatch stopwatch;
   // rclcpp::Timer timer_
 };
 
