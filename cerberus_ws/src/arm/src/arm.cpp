@@ -92,3 +92,11 @@ private:
     std::vector<std::vector<motor_generic::Motor>> motors;
 
 };
+
+int main(int argc, char *argv[])
+{
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<Arm>());
+  rclcpp::shutdown();
+  return 0;
+}
