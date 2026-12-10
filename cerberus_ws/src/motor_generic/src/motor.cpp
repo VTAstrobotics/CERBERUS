@@ -14,37 +14,40 @@
 
 using std::placeholders::_1;
 
-
-motor::motor(std::string name, rclcpp::Node* owner_node)
+namespace motor_generic
 {
-    this->motor_name = name;
-    this->owner_node = owner_node;
-    this->command_publisher = owner_node->create_publisher<motor_messages::msg::Command>(name + "/control", 4);
-    this->feedback_subscriber = owner_node->create_subscription<motor_messages::msg::Feedback>(name+"/status", 4, std::bind(
-        &motor::feedback_callback, this, _1
-    ));
-}
 
-void motor::send_command(motor_messages::msg::Command command)
-{
-    this->command_publisher->publish(command);   
-}
+    motor::motor(std::string name, rclcpp::Node* owner_node)
+    {
+        this->motor_name = name;
+        this->owner_node = owner_node;
+        this->command_publisher = owner_node->create_publisher<motor_messages::msg::Command>(name + "/control", 4);
+        this->feedback_subscriber = owner_node->create_subscription<motor_messages::msg::Feedback>(name+"/status", 4, std::bind(
+            &motor::feedback_callback, this, _1
+        ));
+    }
+
+    void motor::send_command(motor_messages::msg::Command command)
+    {
+        this->command_publisher->publish(command);   
+    }
 
 
 
-motor_messages::msg::Feedback motor::get_motor_state()
-{
-    this->read_lock.lock();
-    return this->last_motor_state;
-    this->read_lock.unlock();
-}
+    motor_messages::msg::Feedback motor::get_motor_state()
+    {
+        this->read_lock.lock();
+        return this->last_motor_state;
+        this->read_lock.unlock();
+    }
 
-void motor::feedback_callback(motor_messages::msg::Feedback motor_state)
-{
-    this->read_lock.lock();
-    
-    this->last_motor_state = motor_state;
+    void motor::feedback_callback(motor_messages::msg::Feedback motor_state)
+    {
+        this->read_lock.lock();
+        
+        this->last_motor_state = motor_state;
 
-    this->read_lock.unlock();
+        this->read_lock.unlock();
 
+    }
 }

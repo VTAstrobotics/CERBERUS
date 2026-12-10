@@ -5,6 +5,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/float64_multi_array.hpp"
+#include "motor_messages/msg/command.hpp"
 #include "motor_generic/motor.hpp"
 
 #define JOINT_NUM 5
@@ -16,17 +17,33 @@ public:
     Arm() : Node("arm_node")
     {
         motors.emplace_back();
-        motors.back().emplace_back("base_motor", this);
+        motors.back().emplace_back(
+            std::make_unique<motor_generic::motor>("base_motor", this)
+        );
+
         motors.emplace_back();
         motors.back().reserve(2);
-        motors.back().emplace_back("shoulder_motor_1", this);
-        motors.back().emplace_back("shoulder_motor_2", this);
+        motors.back().emplace_back(
+            std::make_unique<motor_generic::motor>("shoulder_motor_1", this)
+        );
+        motors.back().emplace_back(
+            std::make_unique<motor_generic::motor>("shoulder_motor_2", this)
+        );
+
         motors.emplace_back();
-        motors.back().emplace_back("elbow_actuator", this);
+        motors.back().emplace_back(
+            std::make_unique<motor_generic::motor>("elbow_actuator", this)
+        );
+
         motors.emplace_back();
-        motors.back().emplace_back("wrist_motor_roll", this);
+        motors.back().emplace_back(
+            std::make_unique<motor_generic::motor>("wrist_motor_roll", this)
+        );
         motors.emplace_back();
-        motors.back().emplace_back("wrist_motor_pitch", this);   
+        motors.back().emplace_back(
+            std::make_unique<motor_generic::motor>("wrist_motor_pitch", this)
+        );
+
         commanded_positions = get_current_positions();
 
         joint_pos_subscriber = this->create_subscription<std_msgs::msg::Float64MultiArray>(
@@ -57,9 +74,11 @@ private:
 
         for (int i = 0; i < JOINT_NUM; i++)
         {
-            for (motor_generic::Motor& motor : motors[i])
+            for (std::unique_ptr<motor_generic::motor>& motor : motors[i])
             {
-                motor.send_command(positions[i]);
+                motor_messages::msg::Command command;
+                command.position.data = positions[i];
+                motor->send_command(command);
             }
         }
 
@@ -67,8 +86,7 @@ private:
 
         std_msgs::msg::Float64MultiArray msg;
         msg.data = current_positions;
-        joint_feedback_publisher->publish(msg)
-
+        joint_feedback_publisher->publish(msg);
     }
 
     std::vector<double> get_current_positions()
@@ -77,7 +95,7 @@ private:
 
         for (int i = 0; i < JOINT_NUM; i++)
         {
-            positions[i] = motors[i][0].get_motor_state().position;
+            positions[i] = motors[i][0]->get_motor_state().position.data;
         }
 
         return positions;
@@ -89,8 +107,7 @@ private:
     std::mutex command_mutex;  
 
     rclcpp::TimerBase::SharedPtr control_timer;
-    std::vector<std::vector<motor_generic::Motor>> motors;
-
+    std::vector<std::vector<std::unique_ptr<motor_generic::motor>>> motors;
 };
 
 int main(int argc, char *argv[])

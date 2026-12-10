@@ -9,6 +9,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(motor_messages REQUIRED)
 find_package(motor_generic REQUIRED)
 
 add_executable(arm_node src/arm.cpp)
@@ -16,6 +17,7 @@ add_executable(arm_node src/arm.cpp)
 ament_target_dependencies(arm_node
   rclcpp
   std_msgs
+  motor_messages
   motor_generic
 )
 
